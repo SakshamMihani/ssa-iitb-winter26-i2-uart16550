@@ -1,0 +1,13 @@
+BAUD_GEN: PASS
+TX: PASS
+L1 ok: data a5 perr 0 ferr 0 brk 0
+L2 ok: data 3c perr 0 ferr 0 brk 0
+L3 ok: data ff perr 0 ferr 0 brk 0
+L4 ok: data 55 perr 0 ferr 0 brk 0
+L5 ok: data 15 perr 0 ferr 0 brk 0
+L6 ok: data 00 perr 0 ferr 0 brk 0
+L7 ok: data 5a perr 1 ferr 0 brk 0
+L8 ok: break detected
+L9 ok: data 5a perr 0 ferr 0 brk 0
+LOOPBACK: PASS
+FIFO: PASS

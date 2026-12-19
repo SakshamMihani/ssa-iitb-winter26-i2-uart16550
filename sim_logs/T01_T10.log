@@ -1,0 +1,12 @@
+T01 PASS  reset values
+T02 PASS  register read/write
+T03 PASS  DLAB
+T04 PASS  initialisation
+T05 PASS  transmit
+T06 PASS  receive
+T07 PASS  parity
+T08 PASS  framing error and break
+T09 PASS  back-to-back bytes
+T10 PASS  FIFO full and overrun
+T11 PASS  (not in T01-T10): loopback + MSR
+ALL TESTS PASSED (T01-T10)

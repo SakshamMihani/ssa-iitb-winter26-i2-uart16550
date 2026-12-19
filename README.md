@@ -1,33 +1,55 @@
-# ssa-iitb-winter26-i2-uart16550
-# I-2: 16550-compatible UART on an AMD FPGA
+# I-2: 16550-compatible UART (SSA IITB Winter Project)
 
-**Project ID:** I-2
+Verilog UART with the 16550 register map: baud generator, transmitter, receiver, two 16-byte FIFOs, register block.
+Target: AMD FPGA (Vivado). No board used: verification is by simulation.
 
-## Authors
-Saksham Mihani, IIT Bombay
+## Folder layout
+| Folder | Contents |
+|---|---|
+| `rtl/` | `baud_gen.v`, `uart_tx.v`, `uart_rx.v`, `uart_fifo.v`, `uart_regs.v`, `uart_top.v` (top module = `uart_top`) |
+| `tb/` | one testbench per block, plus `tb_uart_t01_t10.v` (the T01–T10 tests on the full UART) |
+| `sim_logs/` | `T01_T10.log` (full-UART tests), `steps_4_7.log` (block-level tests) |
 
-## Summary
-A 16550-compatible UART with 16-byte transmit and receive FIFOs, written in Verilog for an AMD 7-series FPGA. Current status: specification written, Day-0 setup in progress, RTL and tests not started. No FPGA board is available, so board-dependent checks will be done in simulation.
+## Register map (address = 3 bits)
+| Addr | DLAB | Read | Write | Reset value |
+|---|---|---|---|---|
+| 0 | 0 | RBR (receive data) | THR (transmit data) | 00 (RBR empty) |
+| 0 | 1 | DLL | DLL | 00 |
+| 1 | 0 | IER | IER (bits 3:0) | 00 |
+| 1 | 1 | DLM | DLM | 00 |
+| 2 | x | IIR | FCR | IIR = 01 |
+| 3 | x | LCR | LCR | 00 |
+| 4 | x | MCR (bits 4:0) | MCR | 00 |
+| 5 | x | LSR | ignored | 60 |
+| 6 | x | MSR | ignored | 00 |
+| 7 | x | SCR | SCR | 00 |
 
-## Requirements and tool versions
-See `Docs/Day0_Log.md`. Tools: Vivado 2026.2, Icarus Verilog, Python 3 with pySerial.
+Baud divisor: `divisor = f_clk / (16 × baud)`, loaded into DLM:DLL. Divisor 0 stops the baud generator.
 
-## How to reproduce the results
-Not available yet.
+## Bus timing
+Synchronous, one clock per access. Hold `addr` (plus `wdata` and `wr_en`, or `rd_en`) through a rising clock edge.
+`rdata` is combinational from `addr`. Read side effects (RBR pop, LSR/MSR/IIR clear) happen on the edge where `rd_en = 1`.
 
-## Results against acceptance criteria
-Not available yet.
+## Tests (`tb/tb_uart_t01_t10.v`)
+| Test | What it checks |
+|---|---|
+| T01 | all registers have their reset values |
+| T02 | write/read back of LCR, IER, MCR, SCR; LSR and MSR are read-only |
+| T03 | DLAB switches addresses 0/1 between RBR/THR/IER and DLL/DLM; values are kept |
+| T04 | initialisation: divisor, 8N1, FIFO enable, IIR shows FIFO bits |
+| T05 | transmit: exact bits on the TX pin for 8N1 and 8E1 |
+| T06 | receive: bytes driven on the RX pin are read from RBR in order |
+| T07 | parity: good frame accepted; bad parity sets PE and the line-status interrupt |
+| T08 | framing error (stop bit 0) and break (BI + FE); normal reception after break |
+| T09 | 4 bytes queued together are sent back to back and received in order |
+| T10 | 17 bytes without reading: FIFO keeps 16, 17th dropped, OE set and cleared by LSR read |
 
-## Repository map
-- `Spec/I2_Specification.md`: register map, reset values, bus timing, baud divisor table, compatibility statement
-- `Spec/bus_timing.png`: bus timing waveform
-- `Docs/Day0_Log.md`: tool versions and Day-0 checks
+## How to run
+Vivado: add `rtl/*.v` as design sources and `tb/*.v` as simulation sources. Set a testbench as top and run behavioral simulation.
+Icarus Verilog: `bash run_all.sh`.
 
-## Licence
-Code: Apache-2.0 (see `LICENSE`). Specification, report and figures: CC BY 4.0.
-
-## Demo
-Not available yet.
-
-## AI-use disclosure
-I used an AI assistant to explain concepts and to draft the specification, the Day-0 log template and this README. I reviewed the content and ran the commands in the Day-0 log myself.
+## Compatibility statement
+Matches the 16550: register map and DLAB, 5–8 data bits, 1/1.5/2 stop bits, even/odd/stick parity, break, 16-byte FIFOs,
+trigger levels 1/4/8/14, FIFO reset, line-status/receive-data/THRE/modem-status interrupts, MCR loopback, MSR.
+Differences: no character-timeout interrupt; no DMA mode pins (RXRDY/TXRDY); PE/FE/BI in LSR show the byte at the head of the
+RX FIFO; DLL, DLM and SCR reset to 00 (undefined in the original chip).
