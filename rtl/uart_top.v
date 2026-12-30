@@ -39,6 +39,13 @@ module uart_top (
 
     wire tx_start = !txf_empty && !tx_busy;           // feed the transmitter whenever it is free
 
+    // modem pins are asynchronous: 2-flop synchronizers
+    (* ASYNC_REG = "TRUE" *) reg [3:0] modem_m = 4'hF, modem_s = 4'hF;
+    always @(posedge clk) begin
+        modem_m <= {dcd_n, ri_n, dsr_n, cts_n};
+        modem_s <= modem_m;
+    end
+
     // loopback (MCR bit 4): TX is connected to RX inside the chip, pin stays high
     wire rx_in = loop ? tx_sout : sin;
     assign sout   = loop ? 1'b1 : tx_sout;
@@ -57,7 +64,7 @@ module uart_top (
         .rxf_pop(rxf_pop), .rxf_clr(rxf_clr), .rxf_wr(rxf_wr), .rxf_din(rxf_din),
         .rxf_dout(rxf_dout), .rxf_empty(rxf_empty), .rxf_full(rxf_full), .rxf_count(rxf_count),
         .rx_valid(rx_valid), .rx_data(rx_data), .rx_perr(rx_perr), .rx_ferr(rx_ferr), .rx_brk(rx_brk),
-        .cts_n(cts_n), .dsr_n(dsr_n), .ri_n(ri_n), .dcd_n(dcd_n)
+        .cts_n(modem_s[0]), .dsr_n(modem_s[1]), .ri_n(modem_s[2]), .dcd_n(modem_s[3])
     );
 
     baud_gen bg (.clk(clk), .rst(rst), .divisor(divisor), .tick16(tick16));

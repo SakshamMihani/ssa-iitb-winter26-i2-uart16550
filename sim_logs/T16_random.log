@@ -1,0 +1,13 @@
+T16 random stress: 10000 bytes, random gaps, seed 1234ABCD, 8N1
+1000 bytes received, 0 errors
+2000 bytes received, 0 errors
+3000 bytes received, 0 errors
+4000 bytes received, 0 errors
+5000 bytes received, 0 errors
+6000 bytes received, 0 errors
+7000 bytes received, 0 errors
+8000 bytes received, 0 errors
+9000 bytes received, 0 errors
+10000 bytes received, 0 errors
+sent 10000, received 10000, errors 0
+T16 PASS

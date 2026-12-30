@@ -1,0 +1,5 @@
+T11 PASS  RX trigger levels 1/4/8/14
+T12 PASS  FIFO reset
+T13 PASS  IIR priority codes
+T14 PASS  interrupt clearing
+T15 PASS  loopback mode

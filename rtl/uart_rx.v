@@ -22,7 +22,8 @@ module uart_rx (
     reg [3:0] cnt;
     reg [2:0] bidx;
     reg [7:0] rsh;
-    reg       allz, perr_r, sin_m, sin_s;   // sin_m/sin_s = 2-flop synchronizer
+    reg       allz, perr_r;
+    (* ASYNC_REG = "TRUE" *) reg sin_m, sin_s;   // 2-flop synchronizer
 
     wire [2:0] last    = {1'b0, wls} + 3'd4;
     wire [7:0] aligned = rsh >> (2'd3 - wls);                 // data moved to bit 0 upward

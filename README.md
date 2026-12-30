@@ -53,3 +53,17 @@ Matches the 16550: register map and DLAB, 5–8 data bits, 1/1.5/2 stop bits, ev
 trigger levels 1/4/8/14, FIFO reset, line-status/receive-data/THRE/modem-status interrupts, MCR loopback, MSR.
 Differences: no character-timeout interrupt; no DMA mode pins (RXRDY/TXRDY); PE/FE/BI in LSR show the byte at the head of the
 RX FIFO; DLL, DLM and SCR reset to 00 (undefined in the original chip).
+
+## Week 3 (T11–T16 and timing)
+| Item | File |
+|---|---|
+| T11–T15 and T16 random stress (10,000 bytes) | `tb/tb_uart_t11_t16.v` |
+| Constraints (100 MHz clock, I/O delays) | `constraints/uart.xdc` |
+| Run everything in Vivado | `source <folder>/run_week3.tcl` |
+| Logs and timing reports | `sim_logs/`, `reports/` |
+
+RTL change: 2-flop synchronizers added on the modem inputs.
+
+Implementation top is `uart_fpga_top`: `uart_top` with a register on every pin. At the pins, `rdata` is valid
+after the 2nd rising clock edge; other outputs are delayed by one clock. Without it, the combinational
+`addr` to `rdata` path took 10.9 ns and failed 100 MHz timing.
